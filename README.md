@@ -286,3 +286,37 @@ automated tests independent of the original dataset.
 
 Production model integration tests are automatically
 skipped if the trained model file is unavailable.
+
+
+## Continuous Integration
+
+The project uses GitHub Actions for automated continuous
+integration.
+
+The CI workflow runs on every push to main and feature
+branches, as well as pull requests targeting main.
+
+### CI Pipeline
+
+The pipeline consists of two jobs:
+
+**Python Automated Tests**
+
+- Set up Python 3.14.2.
+- Install project dependencies.
+- Check dependency compatibility.
+- Validate Python syntax.
+- Run automated tests using Pytest.
+
+**Docker Build Validation**
+
+- Build the batch prediction Docker image.
+- Build the FastAPI Docker image.
+- Validate Docker Compose configuration.
+
+The workflow uses Ubuntu 24.04 to ensure compatibility
+with Python 3.14.2.
+
+Workflow configuration:
+
+`.github/workflows/ci.yml`
