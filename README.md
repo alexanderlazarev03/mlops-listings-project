@@ -402,3 +402,93 @@ flowchart TD
     CI --> TESTS[Pytest]
     CI --> DOCKER[Docker Build Validation]
 ```
+
+
+
+## Project Reproducibility
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/alexanderlazarev03/mlops-listings-project.git
+cd mlops-listings-project
+```
+
+### 2. Install Dependencies
+
+Python version: 3.14.2.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pip install -r requirements-ui.txt
+```
+
+### 3. Prepare Data and Train Models
+
+Execute the notebooks in the following order:
+
+1. `01_read_data.ipynb`
+2. `02_model_training.ipynb`
+3. `03_mlflow_tracking.ipynb`
+
+Access to the original S3 bucket requires authorized
+credentials.
+
+The dataset and trained model must be available locally
+before starting the prediction services.
+
+### 4. Run Automated Tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+### 5. Start the Application
+
+```bash
+docker compose up -d --build api streamlit
+```
+
+### 6. Run Batch Prediction
+
+```bash
+docker compose run --rm --build batch
+```
+
+### 7. Stop the Application
+
+```bash
+docker compose down
+```
+
+## Project Limitations
+
+- Access to the original dataset requires S3 credentials.
+- The trained model and MLflow artifacts are stored locally.
+- Production model integration tests require the model file.
+- The final model was selected using the temporal test split.
+- Further evaluation on independent future data is recommended.
+- GitHub Actions provides continuous integration,
+  but automated deployment is not configured.
+
+
+
+  ## Final Results
+
+- Original dataset: 20,151 observations.
+- Dataset after duplicate removal: 19,191 observations.
+- Training dataset: 12,570 observations.
+- Test dataset: 6,621 observations.
+- Input features: 10.
+- Evaluated models: 4.
+- Selected model: Random Forest Log.
+- Test MAE: 70.43.
+- Test RMSE: 371.01.
+- Test R2: 0.3729.
+- MAE improvement over baseline: 51.54%.
+- Automated tests: 22.
+- Docker images: 3.
+- Experiment tracking: MLflow.
+- Continuous integration: GitHub Actions.
+- REST API: FastAPI.
+- Web application: Streamlit.
