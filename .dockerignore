@@ -1,0 +1,12 @@
+.git
+.gitignore
+*.ipynb
+.ipynb_checkpoints/
+__pycache__/
+secretkeys.py
+.env
+.env.*
+data/
+outputs/
+reports/
+models/

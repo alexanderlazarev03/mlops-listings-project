@@ -83,3 +83,52 @@ through Pull Requests.
 
 Under development.
 
+
+## Batch Prediction
+
+The trained model can be used for batch price prediction
+without running Jupyter Notebook.
+
+### Prerequisites
+
+- Python 3.14.2
+- Docker
+- Input dataset: `data/listings.csv`
+- Trained model: `models/model.joblib`
+
+The dataset and model must be prepared using the notebooks
+before running batch prediction.
+
+### Local execution
+
+```bash
+pip install -r requirements.txt
+python src/predict.py
+```
+
+### Docker execution
+
+Build the Docker image:
+
+```bash
+docker build -t mlops-listings-batch:1.0 .
+```
+
+Run batch prediction:
+
+```bash
+mkdir -p outputs
+
+docker run --rm \
+  -v "$PWD/data:/app/data:ro" \
+  -v "$PWD/models:/app/models:ro" \
+  -v "$PWD/outputs:/app/outputs" \
+  mlops-listings-batch:1.0
+```
+
+### Results
+
+- Generated 20,151 predictions.
+- Validated local and Docker predictions.
+- Confirmed numerical consistency between environments.
+- Saved prediction results in CSV format.
