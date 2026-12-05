@@ -320,3 +320,85 @@ with Python 3.14.2.
 Workflow configuration:
 
 `.github/workflows/ci.yml`
+
+## Streamlit Web Application
+
+The project provides an interactive web application
+for Airbnb rental price prediction.
+
+The application communicates with the FastAPI service
+and supports all ten model input features.
+
+### Features
+
+- Interactive property characteristics input.
+- API availability monitoring.
+- Real-time price prediction.
+- Model evaluation metrics.
+- Input validation and error handling.
+
+### Run the Application
+
+Make sure the trained model is available at:
+
+`models/model.joblib`
+
+Start FastAPI and Streamlit using Docker Compose:
+
+```bash
+docker compose up -d --build api streamlit
+```
+
+### Service Endpoints
+
+| Service | URL |
+|---|---|
+| Streamlit | http://localhost:8501 |
+| FastAPI | http://localhost:8000 |
+| Swagger | http://localhost:8000/docs |
+| Health Check | http://localhost:8000/health |
+
+### Batch Prediction
+
+```bash
+docker compose run --rm --build batch
+```
+
+### Stop Services
+
+```bash
+docker compose down
+```
+
+The Streamlit application uses the internal Docker
+network to communicate with FastAPI.
+
+All three Docker images are validated automatically
+by the GitHub Actions CI pipeline.
+
+
+
+
+## Project Architecture
+
+```mermaid
+flowchart TD
+    S3[Yandex Object Storage] --> DATA[Local Dataset]
+    DATA --> EDA[Data Analysis and Preprocessing]
+    EDA --> TRAIN[Model Training]
+    TRAIN --> MLFLOW[MLflow Experiment Tracking]
+    TRAIN --> MODEL[Random Forest Log]
+
+    MODEL --> BATCH[Batch Prediction]
+    MODEL --> API[FastAPI]
+
+    BATCH --> CSV[Predictions CSV]
+
+    USER[User] --> UI[Streamlit]
+    UI --> API
+    API --> UI
+
+    GIT[GitHub Repository] --> CI[GitHub Actions]
+    CI --> TESTS[Pytest]
+    CI --> DOCKER[Docker Build Validation]
+```
