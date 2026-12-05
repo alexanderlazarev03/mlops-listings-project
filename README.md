@@ -132,3 +132,76 @@ docker run --rm \
 - Validated local and Docker predictions.
 - Confirmed numerical consistency between environments.
 - Saved prediction results in CSV format.
+
+
+## REST API
+
+The project provides a FastAPI service for individual
+Airbnb price predictions.
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | / | Service information |
+| GET | /health | Health check |
+| POST | /predict | Price prediction |
+| GET | /docs | Swagger documentation |
+
+### Local API Execution
+
+```bash
+pip install -r requirements.txt
+python -m uvicorn src.api:app --host 0.0.0.0 --port 8000
+```
+
+Swagger documentation is available at:
+
+http://localhost:8000/docs
+
+## Docker Compose
+
+The project includes two services:
+
+- API: REST API for individual predictions.
+- Batch: batch prediction for CSV datasets.
+
+### Start API
+
+```bash
+docker compose up -d --build api
+```
+
+### Health Check
+
+```bash
+curl http://localhost:8000/health
+```
+
+### Run Batch Prediction
+
+```bash
+docker compose run --rm --build batch
+```
+
+Batch prediction results are saved to:
+
+`outputs/predictions_compose.csv`
+
+### Stop Services
+
+```bash
+docker compose down
+```
+
+### Validation Results
+
+- Successfully deployed FastAPI inside Docker.
+- Validated API endpoints and input data validation.
+- Configured API and batch services using Docker Compose.
+- Generated 20,151 batch predictions in each environment.
+- Verified prediction consistency across environments.
+
+The trained model and input dataset must be prepared
+before starting the services. They are mounted into
+containers through external directories.

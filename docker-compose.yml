@@ -1,0 +1,27 @@
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: mlops-listings-api:1.0
+    container_name: listings-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+
+  batch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: mlops-listings-batch:1.0
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models:ro
+      - ./outputs:/app/outputs
+    command:
+      - "--output"
+      - "outputs/predictions_compose.csv"
+    profiles:
+      - batch
