@@ -1,0 +1,48 @@
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Secrets and credentials
+secretkeys.py
+.env
+.env.*
+!.env.example
+.aws/
+
+# Local datasets
+data/
+*.csv
+
+# Trained models
+*.pkl
+*.joblib
+models/
+
+# MLflow artifacts
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE settings
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Temporary files
+*.log
+*.tmp
