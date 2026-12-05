@@ -1,0 +1,74 @@
+name: MLOps CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  tests:
+    name: Python Automated Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14.2"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Check dependencies
+        run: python -m pip check
+
+      - name: Check Python syntax
+        run: python -m compileall -q src tests
+
+      - name: Run automated tests
+        run: python -m pytest tests/ -v -rs
+
+  docker:
+    name: Docker Build Validation
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    needs: tests
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Build batch Docker image
+        run: docker build -t mlops-listings-batch:ci .
+
+      - name: Build API Docker image
+        run: docker build -f Dockerfile.api -t mlops-listings-api:ci .
+
+      - name: Validate Docker Compose
+        run: docker compose --profile batch config --quiet
