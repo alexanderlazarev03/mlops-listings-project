@@ -46,3 +46,10 @@ htmlcov/
 # Temporary files
 *.log
 *.tmp
+
+
+mlflow_tracking/
+mlruns/
+mlartifacts/
+mlflow.db*
+*_backup.ipynb
