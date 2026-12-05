@@ -205,3 +205,39 @@ docker compose down
 The trained model and input dataset must be prepared
 before starting the services. They are mounted into
 containers through external directories.
+
+
+## MLflow Experiment Tracking
+
+MLflow is used to track model hyperparameters,
+evaluation metrics and trained models.
+
+### Experiment Results
+
+| Model | MAE | RMSE | R2 |
+|---|---:|---:|---:|
+| Random Forest Log | 70.43 | 371.01 | 0.3729 |
+| Random Forest | 78.70 | 320.95 | 0.5307 |
+| Linear Regression | 116.83 | 439.94 | 0.1183 |
+| Dummy Regressor | 145.33 | 474.30 | -0.0248 |
+
+Random Forest Log was selected based on the lowest MAE.
+
+### Run MLflow UI
+
+```bash
+mlflow ui \
+  --backend-store-uri sqlite:///mlflow_tracking/mlflow.db \
+  --host 0.0.0.0 \
+  --port 5000
+```
+
+Experiments are stored locally using SQLite.
+
+Experiment tracking notebook:
+
+`03_mlflow_tracking.ipynb`
+
+Evaluation results:
+
+`reports/mlflow_metrics.csv`
