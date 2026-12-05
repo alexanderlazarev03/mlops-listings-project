@@ -1,3 +1,6 @@
+import os
+
+
 from pathlib import Path
 
 import joblib
@@ -7,7 +10,15 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 
-MODEL_PATH = Path(__file__).resolve().parents[1] / "models/model.joblib"
+MODEL_PATH = Path(
+    os.getenv(
+        "MODEL_PATH",
+        str(
+            Path(__file__).resolve().parents[1]
+            / "models/model.joblib"
+        )
+    )
+)
 
 model = joblib.load(MODEL_PATH)
 
