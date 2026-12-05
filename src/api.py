@@ -1,5 +1,5 @@
 import os
-
+import pickle
 
 from pathlib import Path
 
@@ -15,12 +15,24 @@ MODEL_PATH = Path(
         "MODEL_PATH",
         str(
             Path(__file__).resolve().parents[1]
-            / "models/model.joblib"
+            / "models/model.pkl"
         )
     )
 )
 
-model = joblib.load(MODEL_PATH)
+
+def load_model(model_path):
+
+    if model_path.suffix == ".joblib":
+
+        return joblib.load(model_path)
+
+    with model_path.open("rb") as file:
+
+        return pickle.load(file)
+
+
+model = load_model(MODEL_PATH)
 
 
 app = FastAPI(
@@ -35,10 +47,12 @@ class ListingFeatures(BaseModel):
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     accommodates: int = Field(ge=1)
+
     bathrooms: float | None = Field(default=None, ge=0)
     bedrooms: float | None = Field(default=None, ge=0)
     beds: float | None = Field(default=None, ge=0)
     minimum_nights: float | None = Field(default=None, ge=1)
+
     neighbourhood_cleansed: str
     property_type: str
     room_type: str

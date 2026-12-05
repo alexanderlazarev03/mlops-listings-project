@@ -1,4 +1,5 @@
 import argparse
+import pickle
 from pathlib import Path
 
 import joblib
@@ -19,9 +20,20 @@ FEATURES = [
 ]
 
 
+def load_model(model_path):
+
+    model_path = Path(model_path)
+
+    if model_path.suffix == ".joblib":
+        return joblib.load(model_path)
+
+    with model_path.open("rb") as file:
+        return pickle.load(file)
+
+
 def predict_batch(input_path, output_path, model_path):
 
-    model = joblib.load(model_path)
+    model = load_model(model_path)
 
     df = pd.read_csv(
         input_path,
@@ -29,7 +41,8 @@ def predict_batch(input_path, output_path, model_path):
     )
 
     missing_features = [
-        feature for feature in FEATURES
+        feature
+        for feature in FEATURES
         if feature not in df.columns
     ]
 
@@ -41,9 +54,11 @@ def predict_batch(input_path, output_path, model_path):
     predictions = model.predict(df[FEATURES])
 
     result = df.copy()
+
     result["predicted_price"] = predictions
 
     output_path = Path(output_path)
+
     output_path.parent.mkdir(
         parents=True,
         exist_ok=True
@@ -71,7 +86,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--model",
-        default="models/model.joblib"
+        default="models/model.pkl"
     )
 
     args = parser.parse_args()

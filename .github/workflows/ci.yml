@@ -75,3 +75,7 @@ jobs:
 
       - name: Validate Docker Compose
         run: docker compose --profile batch config --quiet
+
+
+       - name: Build training Docker image
+        run: docker build -f Dockerfile.train -t mlops-listings-train:ci .

@@ -1,5 +1,20 @@
 services:
 
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    image: mlops-listings-train:1.0
+    container_name: listings-train
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MODEL_PATH: /app/models/model.pkl
+    volumes:
+      - model_storage:/app/models
+    restart: "no"
+
   api:
     build:
       context: .
@@ -8,8 +23,13 @@ services:
     container_name: listings-api
     ports:
       - "8000:8000"
+    environment:
+      MODEL_PATH: /app/models/model.pkl
     volumes:
-      - ./models:/app/models:ro
+      - model_storage:/app/models:ro
+    depends_on:
+      train:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
@@ -42,10 +62,18 @@ services:
     image: mlops-listings-batch:1.0
     volumes:
       - ./data:/app/data:ro
-      - ./models:/app/models:ro
+      - model_storage:/app/models:ro
       - ./outputs:/app/outputs
     command:
+      - "--model"
+      - "/app/models/model.pkl"
       - "--output"
       - "outputs/predictions_compose.csv"
+    depends_on:
+      train:
+        condition: service_completed_successfully
     profiles:
       - batch
+
+volumes:
+  model_storage:

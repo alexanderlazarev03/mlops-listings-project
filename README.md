@@ -492,3 +492,170 @@ docker compose down
 - Continuous integration: GitHub Actions.
 - REST API: FastAPI.
 - Web application: Streamlit.
+
+
+
+
+## Quick Start
+
+### Prerequisites
+
+- Docker
+- Docker Compose v2.30 or later
+- Authorized access to Yandex Object Storage
+- Python 3.14.2 for local development
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/alexanderlazarev03/mlops-listings-project.git
+cd mlops-listings-project
+```
+
+### 2. Configure S3 Access
+
+```bash
+cp .env.example .env
+```
+
+Provide valid S3 credentials in the local `.env` file.
+
+Required environment variables:
+
+| Variable | Description |
+|---|---|
+| AWS_ACCESS_KEY_ID | S3 access key ID |
+| AWS_SECRET_ACCESS_KEY | S3 secret access key |
+| AWS_DEFAULT_REGION | ru-central1 |
+| S3_ENDPOINT_URL | https://storage.yandexcloud.net |
+| S3_BUCKET | mlops26-course-bucket |
+| S3_KEY | prepared/listings.csv |
+
+Credentials are excluded from Git and Docker build contexts.
+
+### 3. Start the Complete ML Pipeline
+
+```bash
+docker compose up --build
+```
+
+No manual dataset download or pretrained model is required.
+
+Docker Compose automatically:
+
+1. Starts the training container.
+2. Downloads the dataset directly from S3.
+3. Removes duplicates and splits the dataset.
+4. Trains the sklearn Pipeline.
+5. Evaluates the model.
+6. Saves model.pkl to the shared Docker volume.
+7. Completes the training container with exit code 0.
+8. Starts FastAPI after successful training.
+9. Starts Streamlit after the API becomes healthy.
+
+### 4. Available Services
+
+| Service | Address |
+|---|---|
+| FastAPI | http://localhost:8000 |
+| Swagger | http://localhost:8000/docs |
+| Health Check | http://localhost:8000/health |
+| Streamlit | http://localhost:8501 |
+
+### 5. Example Prediction Request
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "latitude": 51.5111,
+    "longitude": -0.19825,
+    "accommodates": 2,
+    "bathrooms": 1,
+    "bedrooms": 1,
+    "beds": 1,
+    "minimum_nights": 4,
+    "neighbourhood_cleansed": "Kensington and Chelsea",
+    "property_type": "Entire rental unit",
+    "room_type": "Entire home/apt"
+  }'
+```
+
+### 6. Shared Model Volume
+
+The train and api services share the model_storage
+Docker volume.
+
+The training service creates:
+
+- model.pkl
+- training_metrics.json
+
+The API loads the trained Pipeline from the shared
+volume without additional training.
+
+The model is serialized using Python pickle.
+
+### 7. Automated Tests
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest tests/ -v
+```
+
+The project contains 28 automated tests.
+
+Tests that require the original local Joblib model
+are skipped when the corresponding artifact is absent.
+
+### 8. Batch Prediction
+
+Run the data loading notebook to create the local
+data/listings.csv file before batch inference.
+
+After successful training, run:
+
+```bash
+docker compose run --rm --build --no-deps batch
+```
+
+Predictions are saved to:
+
+`outputs/predictions_compose.csv`
+
+### 9. Stop Services
+
+```bash
+docker compose down
+```
+
+The shared model volume is preserved.
+
+
+## Project Architecture
+
+```mermaid
+flowchart TD
+    S3[Yandex Object Storage] --> TRAIN[Docker Train]
+    ENV[Environment Variables] --> TRAIN
+    TRAIN --> PREP[ColumnTransformer]
+    PREP --> RF[Random Forest Log]
+    RF --> VOL[Shared Volume - model.pkl]
+    RF --> METRICS[Training Metrics]
+
+    VOL --> API[FastAPI]
+    VOL --> BATCH[Batch Prediction]
+
+    BATCH --> CSV[Predictions CSV]
+
+    USER[User] --> UI[Streamlit]
+    UI --> API
+    API --> UI
+
+    NOTEBOOK[Jupyter Notebooks] --> MLFLOW[MLflow]
+    S3 --> NOTEBOOK
+
+    GIT[GitHub] --> CI[GitHub Actions]
+    CI --> TESTS[28 Pytest Tests]
+    CI --> IMAGES[4 Docker Images]
+```
