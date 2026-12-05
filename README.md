@@ -241,3 +241,48 @@ Experiment tracking notebook:
 Evaluation results:
 
 `reports/mlflow_metrics.csv`
+
+
+## Automated Testing
+
+The project uses Pytest for automated testing of
+machine learning models, batch prediction and REST API.
+
+### Install Development Dependencies
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+### Run All Tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+### Test Coverage
+
+| Component | Number of tests |
+|---|---:|
+| Model | 7 |
+| Batch Prediction | 4 |
+| FastAPI | 7 |
+| Production Model Integration | 4 |
+| Total | 22 |
+
+Tests cover:
+
+- Model loading and prediction.
+- Missing value handling.
+- Unknown categorical values.
+- Prediction reproducibility.
+- Batch CSV processing.
+- API endpoint functionality.
+- Input data validation.
+- Prediction consistency.
+
+Synthetic data and a temporary model are used to make
+automated tests independent of the original dataset.
+
+Production model integration tests are automatically
+skipped if the trained model file is unavailable.
