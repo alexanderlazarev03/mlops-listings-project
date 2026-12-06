@@ -17,9 +17,7 @@ jobs:
 
   tests:
     name: Python Automated Tests
-
     runs-on: ubuntu-24.04
-
     timeout-minutes: 15
 
     steps:
@@ -39,6 +37,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
           python -m pip install -r requirements-dev.txt
 
       - name: Check dependencies
@@ -52,17 +51,17 @@ jobs:
 
   docker:
     name: Docker Build Validation
-
     runs-on: ubuntu-24.04
-
     timeout-minutes: 15
-
     needs: tests
 
     steps:
 
       - name: Checkout repository
         uses: actions/checkout@v6
+
+      - name: Build training Docker image
+        run: docker build -f Dockerfile.train -t mlops-listings-train:ci .
 
       - name: Build batch Docker image
         run: docker build -t mlops-listings-batch:ci .
@@ -75,7 +74,3 @@ jobs:
 
       - name: Validate Docker Compose
         run: docker compose --profile batch config --quiet
-
-
-       - name: Build training Docker image
-        run: docker build -f Dockerfile.train -t mlops-listings-train:ci .
