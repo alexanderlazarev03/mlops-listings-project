@@ -182,3 +182,59 @@ def test_pickle_serialization(
         model_path,
         X_test
     )
+
+def test_preprocessor_transformation(fitted_pipeline, prepared_data):
+    _, X_test, _, _ = prepared_data
+
+    X_test = X_test.copy()
+    X_test["bedrooms"] = X_test["bedrooms"].astype(float)
+    X_test.iloc[0, X_test.columns.get_loc("bedrooms")] = np.nan
+
+    preprocessor = fitted_pipeline.named_steps["preprocessor"]
+    transformed = preprocessor.transform(X_test)
+
+    if hasattr(transformed, "toarray"):
+        transformed = transformed.toarray()
+
+    assert transformed.shape[0] == len(X_test)
+    assert transformed.shape[1] > 0
+    assert np.isfinite(transformed).all()
+    assert transformed.shape[1] == len(
+        preprocessor.get_feature_names_out()
+    )
+
+
+def test_preprocessor_unknown_category(fitted_pipeline, prepared_data):
+    _, X_test, _, _ = prepared_data
+
+    X_test = X_test.copy()
+
+    preprocessor = fitted_pipeline.named_steps["preprocessor"]
+    original = preprocessor.transform(X_test)
+
+    X_test["neighbourhood_cleansed"] = "Unknown district"
+    X_test["property_type"] = "Unknown property"
+
+    transformed = preprocessor.transform(X_test)
+
+    if hasattr(transformed, "toarray"):
+        transformed = transformed.toarray()
+
+    assert transformed.shape == original.shape
+    assert np.isfinite(transformed).all()
+
+    predictions = fitted_pipeline.predict(X_test)
+
+    assert len(predictions) == len(X_test)
+    assert np.isfinite(predictions).all()
+
+
+def test_empty_temporal_split(training_dataset):
+    df = training_dataset.copy()
+    df["snapshot_date"] = "2026-06-19"
+
+    with pytest.raises(
+        ValueError,
+        match="Train or test dataset is empty"
+    ):
+        prepare_data(df)
