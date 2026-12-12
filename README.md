@@ -659,3 +659,54 @@ flowchart TD
     CI --> TESTS[28 Pytest Tests]
     CI --> IMAGES[4 Docker Images]
 ```
+
+
+
+## MLflow Hyperparameter Optimization
+
+MLflow is used for local experiment tracking with a SQLite backend.
+
+The research is implemented in `03_mlflow_tracking.ipynb`.
+
+### Experiments
+
+1. Comparison of four machine learning models.
+2. Hyperparameter tuning of five Random Forest Log configurations.
+3. Final evaluation of baseline and optimized configurations.
+
+### Temporal Data Split
+
+| Dataset | Period | Observations |
+|---|---|---:|
+| Training | March 2026 | 5724 |
+| Validation | June 2026 | 6846 |
+| Test | September 2026 | 6621 |
+
+Hyperparameters are selected using the validation dataset.
+Final models are trained on the combined training and validation data.
+
+### Final Test Results
+
+| Metric | Baseline | Optimized |
+|---|---:|---:|
+| MAE | 70.575340 | 62.825552 |
+| RMSE | 374.050517 | 324.656610 |
+| R2 | 0.362610 | 0.519832 |
+
+The optimized model reduced test MAE by 10.98% and RMSE by 13.21%.
+
+### Reproducibility
+
+- Hyperparameters and evaluation metrics are logged in MLflow.
+- Trained pipelines are stored as model artifacts.
+- Model restoration and prediction consistency are validated.
+- An external MLflow server is not required.
+- The notebook uses the S3 configuration described above.
+
+### Experiment Reports
+
+- `reports/mlflow_tuning_metrics.csv`
+- `reports/mlflow_final_metrics.csv`
+- `reports/mlflow_model_comparison.csv`
+
+The original Homework 1 production model remains unchanged.
