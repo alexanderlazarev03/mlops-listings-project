@@ -710,3 +710,46 @@ The optimized model reduced test MAE by 10.98% and RMSE by 13.21%.
 - `reports/mlflow_model_comparison.csv`
 
 The original Homework 1 production model remains unchanged.
+
+
+## Automated Testing
+
+The project contains 35 automated tests implemented with pytest.
+
+### Test Coverage
+
+| Component | Number of tests |
+|---|---:|
+| Data loading | 4 |
+| Training and Pipeline | 9 |
+| Model inference | 7 |
+| FastAPI | 7 |
+| Batch prediction | 4 |
+| Integration | 4 |
+| Total | 35 |
+
+### Run Tests
+
+Install development dependencies:
+
+    python -m pip install -r requirements-dev.txt
+
+Run the test suite:
+
+    python -m pytest tests/ -v
+
+### Testing Approach
+
+- Mock-based S3 data loading.
+- Temporal data splitting and duplicate removal.
+- Pipeline preprocessing and missing value handling.
+- Unknown categorical feature handling.
+- Model serialization and prediction consistency.
+- FastAPI endpoint validation using TestClient.
+- Batch prediction validation.
+
+Core tests do not require real S3 credentials, running Docker
+containers, or a pretrained production model.
+
+Optional integration tests are skipped when the production
+model is unavailable.
