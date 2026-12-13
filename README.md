@@ -787,3 +787,93 @@ Workflow: `.github/workflows/ci.yml`
 - Validates the Docker Compose configuration.
 
 Docker validation is independent of the Python testing workflow.
+
+
+
+## Streamlit Prediction Analytics
+
+The project includes an independent Streamlit application
+for analyzing inference results.
+
+Application: `app.py`
+
+### Installation
+
+    python -m pip install -r requirements-ui.txt
+
+### Run the application
+
+    streamlit run app.py
+
+The analytics application does not require a running FastAPI
+service, Docker containers, or an MLflow server.
+
+### Input Data Format
+
+Upload one or two CSV files containing:
+
+- `predicted_price` - required prediction column.
+- `actual_price` - optional target column.
+
+The application supports both model comparison and
+temporal dataset comparison.
+
+### Generate Monitoring Datasets
+
+Configure the S3 environment variables as described above.
+
+Install the main project dependencies:
+
+    python -m pip install -r requirements.txt
+
+Generate prediction datasets:
+
+    python -m src.prepare_monitoring_data
+
+The script trains a fixed Random Forest Log pipeline
+on March 2026 data and generates predictions for:
+
+- `outputs/june_predictions.csv`
+- `outputs/september_predictions.csv`
+
+Upload June as the baseline dataset and September
+as the new dataset.
+
+### Analytics Features
+
+- Number of observations.
+- Descriptive statistics and quantiles.
+- Normalized prediction histograms.
+- Boxplot comparison.
+- Empirical cumulative distribution functions.
+- Population Stability Index (PSI).
+- Kolmogorov-Smirnov statistic.
+- MAE, RMSE and R2 when actual prices are available.
+- Mean prediction error.
+- CSV export of descriptive statistics.
+
+### Model Comparison Results
+
+| Metric | Baseline | Optimized |
+|---|---:|---:|
+| MAE | 70.5753 | 62.8256 |
+| RMSE | 374.0505 | 324.6566 |
+| R2 | 0.3626 | 0.5198 |
+
+The optimized model reduced MAE by 10.98%.
+
+### Temporal Dataset Comparison
+
+| Metric | June | September |
+|---|---:|---:|
+| Observations | 6846 | 6621 |
+| Mean prediction | 208.3090 | 208.2817 |
+| MAE | 86.7275 | 79.5344 |
+| RMSE | 393.0284 | 416.3877 |
+| R2 | 0.2509 | 0.2102 |
+
+Prediction distributions remained similar across periods,
+while model quality metrics demonstrated mixed dynamics.
+
+Generated prediction files are stored locally and are
+not committed to the public repository.
