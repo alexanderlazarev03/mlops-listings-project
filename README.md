@@ -753,3 +753,37 @@ containers, or a pretrained production model.
 
 Optional integration tests are skipped when the production
 model is unavailable.
+
+
+
+## Continuous Integration
+
+The project uses two independent GitHub Actions workflows.
+
+### Python Tests
+
+Workflow: `.github/workflows/tests.yml`
+
+- Automatically triggered on push and pull requests.
+- Configures Python 3.14.2.
+- Installs project and testing dependencies.
+- Validates Python syntax and dependency compatibility.
+- Executes the pytest test suite.
+
+The Python testing workflow does not require Docker,
+S3 credentials, an MLflow server, or a pretrained model.
+
+Optional production model integration tests are skipped
+when the model artifact is unavailable.
+
+### Docker Validation
+
+Workflow: `.github/workflows/ci.yml`
+
+- Builds the training Docker image.
+- Builds the batch inference Docker image.
+- Builds the FastAPI Docker image.
+- Builds the Streamlit Docker image.
+- Validates the Docker Compose configuration.
+
+Docker validation is independent of the Python testing workflow.
