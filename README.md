@@ -877,3 +877,69 @@ while model quality metrics demonstrated mixed dynamics.
 
 Generated prediction files are stored locally and are
 not committed to the public repository.
+
+## Statistical Model Comparison (Extra Assignment)
+
+The statistical analysis compares the baseline and
+optimized Random Forest Log models on the same
+test dataset of 6,621 observations.
+
+Notebook: `04_statistical_analysis.ipynb`
+
+### Research Methods
+
+- Paired t-test.
+- Paired bootstrap with 10,000 iterations.
+- 95% confidence interval for MAE improvement.
+- Binomial sign test.
+- Paired permutation test.
+- Price segment analysis.
+- Sensitivity analysis for expensive observations.
+
+### Main Results
+
+| Metric | Baseline | Optimized |
+|---|---:|---:|
+| MAE | 70.5753 | 62.8256 |
+| RMSE | 374.0505 | 324.6566 |
+| R2 | 0.3626 | 0.5198 |
+
+- MAE reduction: 10.98%.
+- RMSE reduction: 13.21%.
+- Improved predictions: 64.69%.
+- Mean absolute error improvement: 7.7498.
+- 95% bootstrap confidence interval: [6.2378, 9.8291].
+- Paired t-test p-value: 3.15e-17.
+- MAE improvement across all six price segments.
+- MAE reduction after excluding the most expensive
+  10% of observations: 9.80%.
+
+The results support the statistical significance
+and robustness of the observed model improvement
+under the stated assumptions.
+
+### Reproduce the Analysis
+
+1. Configure S3 credentials as described above.
+2. Run `03_mlflow_tracking.ipynb` to generate
+   `outputs/model_predictions_comparison.csv`.
+3. Run all cells in `04_statistical_analysis.ipynb`.
+
+### Reports
+
+- `reports/statistical_summary.csv`
+- `reports/statistical_segment_metrics.csv`
+- `reports/statistical_sensitivity.csv`
+- `reports/statistical_effect_summary.csv`
+- `reports/statistical_bootstrap.csv`
+
+### Limitations
+
+The analysis evaluates fixed trained models and assumes
+independence between observations.
+
+The September dataset was previously used for model
+evaluation. Further validation on an unseen future
+period is recommended.
+
+The original production model remains unchanged.
